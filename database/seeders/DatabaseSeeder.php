@@ -15,11 +15,18 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
+        // Compte administrateur de démonstration.
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Administrateur Awani',
+            'email' => 'admin@awani.ma',
+            'role' => 'admin',
+        ]);
+
+        // Contenu de la vitrine.
+        $this->call([
+            StoreSettingsSeeder::class,
+            DemoProductsSeeder::class,
+            DemoActivitySeeder::class,
         ]);
     }
 }
