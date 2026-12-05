@@ -36,6 +36,10 @@ class ProductImage extends Model
             return $this->path;
         }
 
-        return asset(ltrim($this->path, '/'));
+        if (Str::startsWith($this->path, ['storage/', 'images/', 'admin-assets/'])) {
+            return asset(ltrim($this->path, '/'));
+        }
+
+        return asset('storage/'.$this->path);
     }
 }

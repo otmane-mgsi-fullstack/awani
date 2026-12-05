@@ -41,6 +41,10 @@ class Category extends Model
             return $this->image;
         }
 
-        return asset(ltrim($this->image, '/'));
+        if (Str::startsWith($this->image, ['storage/', 'images/'])) {
+            return asset(ltrim($this->image, '/'));
+        }
+
+        return asset('storage/'.$this->image);
     }
 }

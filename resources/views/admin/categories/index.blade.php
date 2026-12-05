@@ -21,12 +21,12 @@
             <h1>Catégories</h1>
             <p>Organisez le catalogue en rayons faciles à parcourir.</p>
         </div>
-        <div class="d-flex gap-2">
-            <button class="btn-soft" id="exportBtn" type="button">
-                <i data-lucide="download"></i>Exporter CSV
-            </button>
-            <a class="btn-dark-x" href="{{ route('admin.products.index') }}">
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn-soft" href="{{ route('admin.products.index') }}">
                 <i data-lucide="package"></i>Voir les produits
+            </a>
+            <a class="btn-dark-x" href="{{ route('admin.categories.create') }}">
+                <i data-lucide="plus"></i>Nouvelle catégorie
             </a>
         </div>
     </div>
@@ -98,9 +98,16 @@
                      data-status="{{ $isActive ? 'Active' : 'Hidden' }}"
                      data-name="{{ mb_strtolower($category->name) }}">
                     <div class="cat-card">
-                        <span class="cat-ico" style="background:{{ $palette[0] }};color:{{ $palette[1] }}">
-                            <i data-lucide="{{ $icon }}"></i>
-                        </span>
+                        @if ($category->imageUrl())
+                            <span class="cat-ico" style="overflow:hidden;background:{{ $palette[0] }}">
+                                <img src="{{ $category->imageUrl() }}" alt="{{ $category->name }}"
+                                     style="width:100%;height:100%;object-fit:cover">
+                            </span>
+                        @else
+                            <span class="cat-ico" style="background:{{ $palette[0] }};color:{{ $palette[1] }}">
+                                <i data-lucide="{{ $icon }}"></i>
+                            </span>
+                        @endif
                         <div class="cat-name">{{ $category->name }}</div>
                         <div class="cat-count">
                             {{ $category->products_count }} produit{{ $category->products_count > 1 ? 's' : '' }}
@@ -113,10 +120,22 @@
                                title="Voir les produits de cette catégorie">
                                 <i data-lucide="eye"></i>
                             </a>
-                            <a class="icon-btn sm" href="{{ route('products.index', ['categorie' => $category->slug]) }}"
+                            <a class="icon-btn sm" href="{{ route('admin.categories.edit', $category) }}"
+                               title="Modifier la catégorie">
+                                <i data-lucide="pencil"></i>
+                            </a>
+                            <a class="icon-btn sm" href="{{ route('products.index', ['category' => $category->slug]) }}"
                                target="_blank" rel="noopener" title="Voir sur la boutique">
                                 <i data-lucide="globe"></i>
                             </a>
+                            <form method="POST" action="{{ route('admin.categories.destroy', $category) }}"
+                                  onsubmit="return confirm('Supprimer cette catégorie ?')">
+                                @csrf
+                                @method('DELETE')
+                                <button class="icon-btn sm" type="submit" title="Supprimer la catégorie">
+                                    <i data-lucide="trash-2"></i>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>

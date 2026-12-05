@@ -35,6 +35,16 @@
             <i data-lucide="shield-check"></i><span>Marques</span>
         </a>
 
+        <div class="sb-group">Stock</div>
+        <a class="sb-link {{ request()->routeIs('admin.stock.*') ? 'active' : '' }}"
+           href="{{ route('admin.stock.index') }}" title="Mouvements de stock">
+            <i data-lucide="history"></i><span>Mouvements de stock</span>
+        </a>
+        <a class="sb-link {{ request()->routeIs('admin.purchases.*') ? 'active' : '' }}"
+           href="{{ route('admin.purchases.index') }}" title="Achats fournisseurs">
+            <i data-lucide="truck"></i><span>Achats</span>
+        </a>
+
         <div class="sb-group">Ventes</div>
         <a class="sb-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"
            href="{{ route('admin.orders.index') }}" title="Commandes">

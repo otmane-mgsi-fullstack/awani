@@ -70,7 +70,14 @@
                 <li><a class="dropdown-item" href="{{ route('admin.settings.index') }}"><i data-lucide="settings"></i>Réglages</a></li>
                 <li><a class="dropdown-item" href="{{ route('home') }}" target="_blank" rel="noopener"><i data-lucide="globe"></i>Voir la boutique</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item text-danger" href="#"><i data-lucide="log-out"></i>Déconnexion</a></li>
+                <li>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="dropdown-item text-danger">
+                            <i data-lucide="log-out"></i>Déconnexion
+                        </button>
+                    </form>
+                </li>
             </ul>
         </div>
     </div>

@@ -8,11 +8,17 @@
             <h1>Produits</h1>
             <p>Catalogue, prix et niveaux de stock.</p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 flex-wrap">
             <button class="btn-soft" id="exportBtn" type="button">
                 <i data-lucide="download"></i>Exporter CSV
             </button>
-            <a class="btn-dark-x" href="{{ route('products.index') }}" target="_blank" rel="noopener">
+            <a class="btn-soft" href="{{ route('admin.stock.index') }}">
+                <i data-lucide="history"></i>Mouvements de stock
+            </a>
+            <a class="btn-dark-x" href="{{ route('admin.products.create') }}">
+                <i data-lucide="plus"></i>Nouveau produit
+            </a>
+            <a class="btn-soft" href="{{ route('products.index') }}" target="_blank" rel="noopener">
                 <i data-lucide="globe"></i>Voir la boutique
             </a>
         </div>
@@ -127,6 +133,7 @@
                             };
                             $stockPercent = min(100, (int) round(($product->stock_quantity / max(1, $product->low_stock_threshold * 4)) * 100));
                             $stockColor = $product->stock_quantity <= 0 ? '#ef4444' : ($product->isLowStock() ? '#f59e0b' : '#10b981');
+                            $mainImage = $product->mainImage();
                         @endphp
                         <tr data-cat="{{ $product->category?->name ?? '—' }}"
                             data-status="{{ $productStatus }}"
@@ -134,8 +141,13 @@
                             data-stock="{{ $product->stock_quantity }}">
                             <td>
                                 <div class="cust">
-                                    <span class="thumb" style="background:#eef2fd;color:#374151">
-                                        <i data-lucide="package"></i>
+                                    <span class="thumb" style="background:#eef2fd;color:#374151;overflow:hidden">
+                                        @if ($mainImage)
+                                            <img src="{{ $mainImage->url() }}" alt="{{ $product->name }}"
+                                                 style="width:100%;height:100%;object-fit:cover">
+                                        @else
+                                            <i data-lucide="package"></i>
+                                        @endif
                                     </span>
                                     <div>
                                         <a href="{{ route('products.show', $product) }}" target="_blank" rel="noopener" class="oid">
@@ -154,6 +166,15 @@
                             <td><span class="badge-x {{ $badgeClass }}">{{ $productStatus }}</span></td>
                             <td>{{ number_format((int) ($product->sales_count ?? 0), 0, ',', ' ') }}</td>
                             <td class="text-end">
+                                <a class="icon-btn sm" href="{{ route('admin.stock.product', $product) }}" title="Historique du stock">
+                                    <i data-lucide="history"></i>
+                                </a>
+                                <a class="icon-btn sm" href="{{ route('admin.stock.create', ['produit' => $product->id]) }}" title="Ajuster le stock">
+                                    <i data-lucide="plus-minus"></i>
+                                </a>
+                                <a class="icon-btn sm" href="{{ route('admin.products.edit', $product) }}" title="Modifier le produit">
+                                    <i data-lucide="pencil"></i>
+                                </a>
                                 <a class="icon-btn sm" href="{{ route('products.show', $product) }}" target="_blank" rel="noopener" title="Voir la fiche">
                                     <i data-lucide="eye"></i>
                                 </a>

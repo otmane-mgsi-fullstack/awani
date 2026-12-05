@@ -135,13 +135,6 @@
             </select>
         </div>
 
-        <div class="bulk-bar" id="bulkBar">
-            <b><span id="bulkCount">0</span> sélectionnée(s)</b>
-            <button class="btn-soft" data-bulk="ship"><i data-lucide="truck"></i>Marquer expédiée</button>
-            <button class="btn-soft text-danger" data-bulk="cancel"><i data-lucide="circle-x"></i>Annuler</button>
-            <button class="btn-soft" data-bulk="clear">Effacer la sélection</button>
-        </div>
-
         <div class="table-responsive">
             <table class="table-x" id="ordersTable">
                 <thead>
@@ -280,12 +273,18 @@
                     @endif
                 </div>
                 <div class="od-foot">
-                    <button class="btn-soft" type="button" data-mark-ship="{{ $order->id }}">
-                        <i data-lucide="truck"></i>Marquer expédiée
-                    </button>
-                    <button class="btn-soft text-danger" type="button" data-mark-cancel="{{ $order->id }}">
-                        <i data-lucide="circle-x"></i>Annuler
-                    </button>
+                    <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="d-flex gap-2 w-100 align-items-center">
+                        @csrf
+                        @method('PATCH')
+                        <select class="sel-x flex-grow-1" name="status" aria-label="Statut de la commande">
+                            @foreach ($statusMap as $value => $statusMeta)
+                                <option value="{{ $value }}" @selected($order->status === $value)>{{ $statusMeta['label'] }}</option>
+                            @endforeach
+                        </select>
+                        <button class="btn-dark-x" type="submit">
+                            <i data-lucide="check"></i>Appliquer
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>

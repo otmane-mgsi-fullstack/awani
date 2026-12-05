@@ -74,22 +74,31 @@ class DashboardController extends Controller
             'average' => $this->growth($averageOrder, $previousAverageOrder),
         ];
 
-        $recentOrders = Order::query()->latest()->limit(6)->get();
+        $recentOrders = Order::query()->with('product.images')->latest()->limit(6)->get();
 
         $topProducts = Order::query()
             ->whereBetween('created_at', [$start, $end])
             ->whereNotIn('status', ['cancelled', 'returned'])
+            ->whereNotNull('product_id')
             ->select(
+                'product_id',
                 'product_name',
                 DB::raw('SUM(quantity) as total_quantity'),
                 DB::raw('SUM(total) as total_revenue')
             )
-            ->groupBy('product_name')
+            ->groupBy('product_id', 'product_name')
             ->orderByDesc('total_revenue')
             ->limit(5)
             ->get();
 
+        $topProductImages = Product::query()
+            ->whereIn('id', $topProducts->pluck('product_id')->filter())
+            ->with('images')
+            ->get()
+            ->keyBy('id');
+
         $lowStock = Product::query()
+            ->with('images')
             ->where('is_active', true)
             ->whereColumn('stock_quantity', '<=', 'low_stock_threshold')
             ->orderBy('stock_quantity')
@@ -159,6 +168,7 @@ class DashboardController extends Controller
             'growth' => $growth,
             'recentOrders' => $recentOrders,
             'topProducts' => $topProducts,
+            'topProductImages' => $topProductImages,
             'lowStock' => $lowStock,
             'totalCustomers' => $totalCustomers,
             'newCustomers' => $newCustomers,

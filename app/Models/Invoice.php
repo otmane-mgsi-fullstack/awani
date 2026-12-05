@@ -21,4 +21,14 @@ class Invoice extends Model
     {
         return $this->hasMany(StockPurchase::class);
     }
+
+    /** Recalcule le total de la facture en une seule requête agrégée. */
+    public function recalculateTotal(): void
+    {
+        $total = $this->purchases()
+            ->selectRaw('COALESCE(SUM(purchase_price * quantity), 0) as total')
+            ->value('total');
+
+        $this->update(['total_amount' => (float) $total]);
+    }
 }

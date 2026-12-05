@@ -20,12 +20,15 @@
             <h1>Marques</h1>
             <p>Les fabricants et partenaires présents dans le catalogue.</p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 flex-wrap">
             <button class="btn-soft" id="brandExport" type="button">
                 <i data-lucide="download"></i>Exporter CSV
             </button>
-            <a class="btn-dark-x" href="{{ route('admin.products.index') }}">
+            <a class="btn-soft" href="{{ route('admin.products.index') }}">
                 <i data-lucide="package"></i>Voir les produits
+            </a>
+            <a class="btn-dark-x" href="{{ route('admin.brands.create') }}">
+                <i data-lucide="plus"></i>Nouvelle marque
             </a>
         </div>
     </div>
@@ -89,9 +92,16 @@
                      data-status="{{ $isActive ? 'Active' : 'Hidden' }}"
                      data-name="{{ mb_strtolower($brand->name) }}">
                     <div class="cat-card">
-                        <span class="cat-ico" style="background:{{ $palette[0] }};color:{{ $palette[1] }}">
-                            <i data-lucide="shield-check"></i>
-                        </span>
+                        @if ($brand->logoUrl())
+                            <span class="cat-ico" style="overflow:hidden;background:{{ $palette[0] }}">
+                                <img src="{{ $brand->logoUrl() }}" alt="{{ $brand->name }}"
+                                     style="width:100%;height:100%;object-fit:contain">
+                            </span>
+                        @else
+                            <span class="cat-ico" style="background:{{ $palette[0] }};color:{{ $palette[1] }}">
+                                <i data-lucide="shield-check"></i>
+                            </span>
+                        @endif
                         <div class="cat-name">{{ $brand->name }}</div>
                         <div class="cat-count">
                             {{ $brand->products_count }} produit{{ $brand->products_count > 1 ? 's' : '' }}
@@ -104,12 +114,24 @@
                                title="Voir les produits de cette marque">
                                 <i data-lucide="eye"></i>
                             </a>
+                            <a class="icon-btn sm" href="{{ route('admin.brands.edit', $brand) }}"
+                               title="Modifier la marque">
+                                <i data-lucide="pencil"></i>
+                            </a>
                             @if ($brand->description)
                                 <button class="icon-btn sm" type="button"
                                         data-bs-toggle="tooltip" title="{{ $brand->description }}">
                                     <i data-lucide="file-text"></i>
                                 </button>
                             @endif
+                            <form method="POST" action="{{ route('admin.brands.destroy', $brand) }}"
+                                  onsubmit="return confirm('Supprimer cette marque ?')">
+                                @csrf
+                                @method('DELETE')
+                                <button class="icon-btn sm" type="submit" title="Supprimer la marque">
+                                    <i data-lucide="trash-2"></i>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>

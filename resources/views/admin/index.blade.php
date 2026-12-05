@@ -168,6 +168,7 @@
                                         ->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))
                                         ->take(2)
                                         ->implode('');
+                                    $orderImage = $order->product?->mainImage();
                                 @endphp
                                 <tr>
                                     <td><b>{{ $order->order_number }}</b></td>
@@ -177,7 +178,19 @@
                                             {{ $order->customer_name }}
                                         </div>
                                     </td>
-                                    <td>{{ $order->product_name }}</td>
+                                    <td>
+                                        <div class="cust">
+                                            <span class="thumb" style="width:34px;height:34px;background:#eef2fd;color:#374151;overflow:hidden">
+                                                @if ($orderImage)
+                                                    <img src="{{ $orderImage->url() }}" alt="{{ $order->product_name }}"
+                                                         style="width:100%;height:100%;object-fit:cover">
+                                                @else
+                                                    <i data-lucide="package"></i>
+                                                @endif
+                                            </span>
+                                            {{ $order->product_name }}
+                                        </div>
+                                    </td>
                                     <td class="text-secondary">{{ $order->created_at->locale('fr')->translatedFormat('j M Y') }}</td>
                                     <td><b>{{ $money($order->total, 2) }}</b></td>
                                     <td class="text-secondary">Paiement à la livraison</td>
@@ -204,8 +217,19 @@
                     <a href="{{ route('admin.products.index') }}" class="link-x">Voir tous les produits</a>
                 </div>
                 @forelse ($topProducts as $product)
+                    @php
+                        $topProduct = $topProductImages[$product->product_id] ?? null;
+                        $topImage = $topProduct?->mainImage();
+                    @endphp
                     <div class="row-item">
-                        <span class="thumb" style="background:#eef2fd;color:#374151"><i data-lucide="package"></i></span>
+                        <span class="thumb" style="background:#eef2fd;color:#374151;overflow:hidden">
+                            @if ($topImage)
+                                <img src="{{ $topImage->url() }}" alt="{{ $product->product_name }}"
+                                     style="width:100%;height:100%;object-fit:cover">
+                            @else
+                                <i data-lucide="package"></i>
+                            @endif
+                        </span>
                         <div class="meta">
                             <b>{{ $product->product_name }}</b>
                             <small>{{ number_format($product->total_quantity, 0, ',', ' ') }} vente{{ $product->total_quantity > 1 ? 's' : '' }}</small>
@@ -265,8 +289,17 @@
                         $threshold = max(1, (int) $product->low_stock_threshold);
                         $critical = $product->stock_quantity <= max(1, (int) floor($threshold / 2));
                         $barWidth = max(5, min(100, (int) round(($product->stock_quantity / $threshold) * 100)));
+                        $lowStockImage = $product->mainImage();
                     @endphp
                     <div class="row-item">
+                        <span class="thumb" style="background:#eef2fd;color:#374151;overflow:hidden">
+                            @if ($lowStockImage)
+                                <img src="{{ $lowStockImage->url() }}" alt="{{ $product->name }}"
+                                     style="width:100%;height:100%;object-fit:cover">
+                            @else
+                                <i data-lucide="package"></i>
+                            @endif
+                        </span>
                         <div class="meta">
                             <b>{{ $product->name }}</b>
                             <small>SKU {{ $product->sku }}</small>

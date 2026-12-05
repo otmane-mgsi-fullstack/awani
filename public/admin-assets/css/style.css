@@ -2738,3 +2738,68 @@ body.collapsed #dashGroup {
   display: block;
   color: var(--muted);
 }
+
+/* ===== Settings sections (tabs) ===== */
+.settings-nav-card {
+  position: sticky;
+  top: 92px
+}
+
+.settings-nav {
+  gap: 4px
+}
+
+.settings-nav .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--text);
+  font-weight: 600;
+  text-align: left;
+  transition: .15s
+}
+
+.settings-nav .nav-link svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  color: var(--muted);
+  transition: .15s
+}
+
+.settings-nav .nav-link:hover {
+  background: var(--hover)
+}
+
+.settings-nav .nav-link.active {
+  background: var(--text);
+  color: var(--card)
+}
+
+.settings-nav .nav-link.active svg {
+  color: var(--card)
+}
+
+.settings-tab-content>.tab-pane {
+  outline: none
+}
+
+@media(max-width:991.98px) {
+  .settings-nav-card {
+    position: static
+  }
+
+  .settings-nav {
+    flex-direction: row !important;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px
+  }
+
+  .settings-nav .nav-link {
+    white-space: nowrap
+  }
+}
